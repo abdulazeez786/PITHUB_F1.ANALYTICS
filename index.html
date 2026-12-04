@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PitHub — Live Formula 1 Hub</title>
+<meta name="description" content="Live F1 standings, calendar, driver comparisons, quiz and championship predictor — powered by live data." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0A0D11" />
+<link rel="icon" href="assets/icon-192.png" />
+</head>
+<body>
+
+<a href="#app" class="skip-link">Skip to content</a>
+
+<!-- TOP NAV -->
+<header class="topbar">
+  <div class="topbar-brand-row">
+    <a href="#home" class="brand">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">Pit<em>Hub</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="topbar-row">
+    <div class="nav-controls">
+      <button class="icon-btn" id="installAppBtn" title="Install App" aria-label="Install PitHub as an app" style="display:none">📲 Install</button>
+      <!-- Global search -->
+      <div class="global-search-wrap" id="globalSearchWrap">
+        <input type="text" class="global-search-input" id="globalSearchInput" placeholder="Search drivers, circuits… (/)" autocomplete="off" />
+        <div class="global-search-results" id="globalSearchResults"></div>
+      </div>
+      <button class="icon-btn" id="searchToggleBtn" title="Search (/)" aria-label="Open search">🔍</button>
+      <!-- Theme toggle -->
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark or light theme">🌙</button>
+      <!-- Favorites -->
+      <button class="icon-btn" id="favoritesBtn" title="Favorites" aria-label="Open favorites panel">⭐</button>
+      <button class="icon-btn" id="notifyBtn" title="Session Reminders" aria-label="Open session reminders panel">🔔</button>
+    </div>
+
+    <div class="live-pill" id="liveSeasonPill">
+      <span class="live-dot"></span>
+      <span id="liveSeasonLabel">Loading season…</span>
+    </div>
+  </div>
+
+  <nav class="nav" id="mainNav">
+    <div class="nav-row">
+      <a href="#home"      data-nav="home"      class="nav-link is-active">Home</a>
+      <a href="#standings" data-nav="standings" class="nav-link">Standings</a>
+      <a href="#drivers"   data-nav="drivers"   class="nav-link">Drivers</a>
+      <a href="#calendar"  data-nav="calendar"  class="nav-link">Calendar</a>
+      <a href="#map"       data-nav="map"       class="nav-link">Map</a>
+      <a href="#teammate"  data-nav="teammate"  class="nav-link">Teammate</a>
+      <a href="#circuits"  data-nav="circuits"  class="nav-link">Circuits</a>
+      <a href="#pitstops"  data-nav="pitstops"  class="nav-link">Pit Stops</a>
+      <a href="#compare"   data-nav="compare"   class="nav-link">Compare</a>
+      <a href="#fantasy"   data-nav="fantasy"   class="nav-link">Fantasy</a>
+    </div>
+    <div class="nav-row">
+      <a href="#replay"    data-nav="replay"    class="nav-link">Replay</a>
+      <a href="#news"      data-nav="news"      class="nav-link">News</a>
+      <a href="#watch"     data-nav="watch"     class="nav-link">Watch Live</a>
+      <a href="#strategy"  data-nav="strategy"  class="nav-link">Strategy</a>
+      <a href="#overtakes" data-nav="overtakes" class="nav-link">Overtakes</a>
+      <a href="#radio"     data-nav="radio"     class="nav-link">Radio</a>
+      <a href="#numbers"   data-nav="numbers"   class="nav-link">Numbers</a>
+      <a href="#game"      data-nav="game"      class="nav-link">🎮 Game</a>
+      <a href="#quiz"      data-nav="quiz"      class="nav-link">Quiz</a>
+      <a href="#predictor" data-nav="predictor" class="nav-link">Predictor</a>
+    </div>
+  </nav>
+</header>
+
+<!-- FAVORITES PANEL -->
+<div class="favorites-panel" id="favoritesPanel">
+  <div class="favorites-header">
+    <h3>⭐ Favorites</h3>
+    <button class="modal-close" id="favoritesPanelClose">✕</button>
+  </div>
+  <div id="favoritesList"><p class="loading-text">No favorites yet — star a driver or circuit!</p></div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="favorites-panel" id="notifyPanel">
+  <div class="favorites-header">
+    <h3>🔔 Session Reminders</h3>
+    <button class="modal-close" id="notifyPanelClose">✕</button>
+  </div>
+  <p class="notify-desc">Get a browser notification 10 minutes before any session starts. Reminders are set per-device and need the tab open (or backgrounded) to fire.</p>
+  <button class="btn btn-primary" id="notifyEnableBtn" style="margin-bottom:16px">Enable Notifications</button>
+  <div id="notifyList"><p class="loading-text">No reminders set yet.</p></div>
+</div>
+
+<main id="app">
+
+  <!-- HOME -->
+  <section id="home" class="view is-active">
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="eyebrow">Live · Powered by the Jolpica F1 API</p>
+        <div class="top-ticker" id="topTicker">
+          <span class="top-ticker-item loading-text">Loading live info…</span>
+        </div>
+        <h1 class="hero-title">Every lap.<br>Every point.<br><span class="accent-purple">Live.</span></h1>
+        <p class="hero-sub">PitHub pulls current-season standings, calendar, and results straight from the source — no stale data, no hardcoded season.</p>
+        <div class="hero-actions">
+          <a href="#standings" class="btn btn-primary" data-nav-link="standings">View Standings</a>
+          <a href="#predictor" class="btn btn-ghost"   data-nav-link="predictor">Try the Predictor</a>
+        </div>
+      </div>
+      <div class="tower-card" id="nextRaceCard">
+        <p class="tower-label">Next Race</p>
+        <h2 class="tower-race-name" id="nextRaceName">Loading…</h2>
+        <p class="tower-circuit" id="nextRaceCircuit">&nbsp;</p>
+        <div class="countdown" id="countdown">
+          <div class="countdown-unit"><span id="cdDays">--</span><label>Days</label></div>
+          <div class="countdown-unit"><span id="cdHours">--</span><label>Hrs</label></div>
+          <div class="countdown-unit"><span id="cdMins">--</span><label>Min</label></div>
+          <div class="countdown-unit"><span id="cdSecs">--</span><label>Sec</label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Race Ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker-title-row">
+        <p class="section-eyebrow ticker-title">Championship Top 5 — Drivers</p>
+        <button class="sync-btn" id="refreshStandingsBtn" title="Refresh live data">↻ <span id="lastSyncedLabel">Synced now</span></button>
+      </div>
+      <div class="ticker" id="homeTicker"><p class="loading-text">Fetching live standings…</p></div>
+    </div>
+
+    <!-- On This Day Flashback -->
+    <div class="section-block" id="onThisDayWidget"></div>
+
+    <!-- Championship Battle Gauge -->
+    <div class="section-block">
+      <p class="section-eyebrow">Championship Battle</p>
+      <div id="championshipGauge"><p class="loading-text">Loading title fight…</p></div>
+    </div>
+
+    <!-- Weather Widget -->
+    <div class="section-block">
+      <p class="section-eyebrow">Race Weekend Weather</p>
+      <div id="weatherWidget"><p class="loading-text">Loading forecast…</p></div>
+    </div>
+
+    <!-- Last Race -->
+    <div class="section-block">
+      <p class="section-eyebrow">Last Race</p>
+      <div class="last-race-grid" id="lastRaceGrid"><p class="loading-text">Fetching latest result…</p></div>
+    </div>
+
+    <!-- Standings Chart teaser -->
+    <div class="section-block">
+      <p class="section-eyebrow">Season Points Chart</p>
+      <div class="chart-container">
+        <canvas id="homeStandingsChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANDINGS -->
+  <section id="standings" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 01</p>
+      <h2 class="section-title">Championship Standings</h2>
+      <p class="section-desc">Driver and constructor points, refreshed live on every page load. Click any driver row for their full profile, career timeline, and season chart.</p>
+      <p class="data-freshness-note">ℹ️ Points update as soon as the source (Jolpica/Ergast) publishes official results — this can lag 30–90 minutes after a race ends while results are finalized. This page always fetches live; nothing is cached here. Use the ↻ button on Home to force a fresh pull.</p>
+      <button class="btn btn-ghost" id="exportPdfBtn" style="margin-top:14px">🖨️ Export / Print Standings</button>
+    </div>
+    <div class="tabs" id="standingsTabs">
+      <button class="tab is-active" data-tab="drivers">Drivers</button>
+      <button class="tab" data-tab="constructors">Constructors</button>
+      <button class="tab" data-tab="qualifying">Last Qualifying</button>
+    </div>
+    <div id="driversStandingsPanel" class="tab-panel is-active">
+      <div class="table-wrap">
+        <table class="data-table" id="driversTable">
+          <thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Points</th><th>Wins</th><th>Podiums</th><th>★</th></tr></thead>
+          <tbody><tr><td colspan="7" class="loading-text">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="constructorsStandingsPanel" class="tab-panel">
+      <div class="table-wrap">
+        <table class="data-table" id="constructorsTable">
+          <thead><tr><th>Pos</th><th>Team</th><th>Points</th><th>Wins</th><th>★</th></tr></thead>
+          <tbody><tr><td colspan="5" class="loading-text">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="qualifyingStandingsPanel" class="tab-panel">
+      <div id="qualifyingChartWrap" style="margin-bottom:20px"><canvas id="qualifyingChart" height="200"></canvas></div>
+      <div class="table-wrap">
+        <table class="data-table" id="qualifyingTable">
+          <thead><tr><th>Pos</th><th>Driver</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Gap to Pole</th></tr></thead>
+          <tbody><tr><td colspan="6" class="loading-text">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRIVERS ARENA -->
+  <section id="drivers" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Drivers Arena</p>
+      <h2 class="section-title">Every Driver, Every Era</h2>
+      <p class="section-desc">868 drivers from all of F1 history. Click any card for a full profile and season timeline.</p>
+    </div>
+    <div class="drivers-toolbar">
+      <input type="text" id="driversSearch" class="select" placeholder="Search a driver name…" />
+      <div class="tabs" id="driversFilterTabs">
+        <button class="tab is-active" data-filter="all">All-Time</button>
+        <button class="tab" data-filter="active">Current Grid</button>
+        <button class="tab" data-filter="champion">Champions</button>
+      </div>
+    </div>
+    <p class="drivers-count" id="driversCount"></p>
+    <div class="drivers-grid" id="driversGrid"><p class="loading-text">Loading drivers dataset…</p></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="calendar" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 02</p>
+      <h2 class="section-title">Race Calendar</h2>
+      <p class="section-desc">Full season schedule with real circuit outlines, session times in your local timezone, turns, sectors, and estimated DRS zones.</p>
+    </div>
+    <div class="race-list" id="raceGrid"><p class="loading-text">Loading race calendar…</p></div>
+  </section>
+
+  <!-- TEAMMATE BATTLE -->
+  <section id="teammate" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 06</p>
+      <h2 class="section-title">Teammate Battle</h2>
+      <p class="section-desc">This season's intra-team qualifying and race head-to-head record for every constructor.</p>
+    </div>
+    <div class="teammate-grid" id="teammateGrid"><p class="loading-text">Loading teammate data…</p></div>
+  </section>
+
+  <!-- CIRCUIT RECORDS -->
+  <section id="circuits" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 07</p>
+      <h2 class="section-title">Circuit Records</h2>
+      <p class="section-desc">Lap records, most wins, first GP year, and full history for every circuit on the current calendar.</p>
+    </div>
+    <div class="circuit-records-grid" id="circuitRecordsGrid"><p class="loading-text">Loading circuit data…</p></div>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="compare" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 03</p>
+      <h2 class="section-title">Compare Drivers</h2>
+      <p class="section-desc">Pick any two current-grid drivers and compare their season stats side-by-side.</p>
+    </div>
+    <div class="compare-controls">
+      <select id="driverSelectA" class="select"><option>Loading…</option></select>
+      <span class="vs">VS</span>
+      <select id="driverSelectB" class="select"><option>Loading…</option></select>
+    </div>
+    <div class="compare-grid" id="compareGrid"><p class="loading-text">Select two drivers to compare.</p></div>
+
+    <div id="h2hCareerWrap" style="display:none">
+      <p class="section-eyebrow" style="margin-top:32px">All-Time Career Comparison</p>
+      <div id="h2hCareerGrid"></div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section id="news" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 08</p>
+      <h2 class="section-title">F1 News</h2>
+      <p class="section-desc">Latest headlines from the paddock, fetched fresh on every visit.</p>
+    </div>
+    <div id="newsFeatured"></div>
+    <div class="news-grid" id="newsGrid"><p class="loading-text">Loading latest F1 news…</p></div>
+  </section>
+
+  <!-- WATCH LIVE -->
+  <section id="watch" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Watch Live</p>
+      <h2 class="section-title">Where to Watch F1</h2>
+      <p class="section-desc">Official and legal viewing options for every region — free-to-air, paid broadcasters, live streams, and full race archives.</p>
+    </div>
+    <div id="watchLiveContainer"><p class="loading-text">Loading viewing options…</p></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 04</p>
+      <h2 class="section-title">Paddock Quiz</h2>
+      <p class="section-desc">Guess the driver from live clues built from this season's real grid.</p>
+    </div>
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-top">
+        <span class="quiz-score">Score: <strong id="quizScore">0</strong></span>
+        <span class="quiz-progress" id="quizProgress">Question 1</span>
+      </div>
+      <div class="quiz-clues" id="quizClues"><p class="loading-text">Building quiz from live grid data…</p></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <p class="quiz-feedback" id="quizFeedback"></p>
+      <button class="btn btn-primary" id="quizNextBtn" style="display:none;">Next Question →</button>
+    </div>
+  </section>
+
+  <!-- PREDICTOR -->
+  <section id="predictor" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 05</p>
+      <h2 class="section-title">Championship Predictor</h2>
+      <p class="section-desc">Assign a hypothetical finishing position for each driver/team and see how the standings would shift using real F1 points rules.</p>
+    </div>
+
+    <div class="tabs" id="predictorTabs">
+      <button class="tab is-active" data-ptab="drivers">Drivers</button>
+      <button class="tab" data-ptab="constructors">Constructors</button>
+    </div>
+
+    <div id="driverPredictorPanel" class="tab-panel is-active">
+      <div class="predictor-layout">
+        <div class="predictor-form" id="predictorForm"><p class="loading-text">Loading current grid…</p></div>
+        <div class="predictor-results">
+          <p class="section-eyebrow">Projected Standings</p>
+          <div class="table-wrap">
+            <table class="data-table" id="predictorTable">
+              <thead><tr><th>Pos</th><th>Driver</th><th>Current</th><th>+ Race</th><th>Projected</th></tr></thead>
+              <tbody><tr><td colspan="5" class="loading-text">Assign positions to see projections.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="constructorPredictorPanel" class="tab-panel">
+      <div class="predictor-layout">
+        <div class="predictor-form" id="constructorPredictorForm"><p class="loading-text">Loading current grid…</p></div>
+        <div class="predictor-results">
+          <p class="section-eyebrow">Projected Constructor Standings</p>
+          <div class="table-wrap">
+            <table class="data-table" id="constructorPredictorTable">
+              <thead><tr><th>Pos</th><th>Team</th><th>Current</th><th>+ Race</th><th>Projected</th></tr></thead>
+              <tbody><tr><td colspan="5" class="loading-text">Assign positions to see projections.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- WORLD MAP -->
+  <section id="map" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 11</p>
+      <h2 class="section-title">F1 World Map</h2>
+      <p class="section-desc">Every circuit on the current calendar, plotted by its real coordinates. Click a pin for that race's details.</p>
+    </div>
+    <div id="worldMap" class="world-map"></div>
+  </section>
+
+  <!-- PIT STOPS -->
+  <section id="pitstops" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 14</p>
+      <h2 class="section-title">Pit Stop Analyzer</h2>
+      <p class="section-desc">Pit stop times from the most recent race — who stopped when, how long each stop took, and the fastest of the day.</p>
+    </div>
+    <div id="pitStopContent"><p class="loading-text">Loading pit stop data…</p></div>
+  </section>
+
+  <!-- FANTASY CALCULATOR -->
+  <section id="fantasy" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 16</p>
+      <h2 class="section-title">Fantasy Team Calculator</h2>
+      <p class="section-desc">Pick 5 drivers and 2 constructors within a $100M budget. See how many real points your team would have scored this season.</p>
+    </div>
+    <div id="fantasyContent"><p class="loading-text">Loading current grid…</p></div>
+  </section>
+
+  <!-- RACE REPLAY -->
+  <section id="replay" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Feature 19</p>
+      <h2 class="section-title">Race Replay Visualizer</h2>
+      <p class="section-desc">Lap-by-lap position chart for the most recent race — watch the running order evolve lap by lap.</p>
+    </div>
+    <div id="replayContent"><p class="loading-text">Loading lap data…</p></div>
+  </section>
+
+  <!-- STRATEGY SIMULATOR -->
+  <section id="strategy" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Extra Feature</p>
+      <h2 class="section-title">Tire Strategy Simulator</h2>
+      <p class="section-desc">Build a hypothetical stint plan and compare estimated race time. A simplified educational model — not real car telemetry.</p>
+    </div>
+    <div id="strategyContent"><p class="loading-text">Loading…</p></div>
+  </section>
+
+  <!-- OVERTAKES TRACKER -->
+  <section id="overtakes" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Extra Feature</p>
+      <h2 class="section-title">Overtakes Tracker</h2>
+      <p class="section-desc">Position gains recorded lap-by-lap for the most recent race.</p>
+    </div>
+    <div id="overtakesContent"><p class="loading-text">Loading…</p></div>
+  </section>
+
+  <!-- RADIO QUOTES -->
+  <section id="radio" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Extra Feature</p>
+      <h2 class="section-title">Team Radio Moments</h2>
+      <p class="section-desc">A small collection of famous F1 radio exchanges.</p>
+    </div>
+    <input type="text" id="radioSearch" class="select" placeholder="Search by driver, team, or tag…" style="max-width:340px;margin-bottom:20px" />
+    <div class="radio-grid" id="radioQuotesGrid"></div>
+  </section>
+
+  <!-- DRIVER NUMBERS -->
+  <section id="numbers" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">Extra Feature</p>
+      <h2 class="section-title">Driver Numbers Explained</h2>
+      <p class="section-desc">The story behind every current driver's permanent car number.</p>
+    </div>
+    <div class="numbers-grid" id="numbersGrid"><p class="loading-text">Loading…</p></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="view">
+    <div class="section-header">
+      <p class="section-eyebrow">🎮 Mini Game</p>
+      <h2 class="section-title">F1 Lights Out — Reaction Test</h2>
+      <p class="section-desc">Watch the 5 lights. The instant they go out — click or press Space. React too early and it's a jump start.</p>
+    </div>
+
+    <div class="game-panel">
+      <div class="game-light-track" id="gameLightTrack"></div>
+      <p class="game-status" id="gameStatus">Press Start to begin.</p>
+      <div class="game-controls">
+        <button class="btn btn-primary" id="gameStartBtn">🔴 Start Lights</button>
+        <input type="text" id="gameNameInput" class="select" placeholder="Your name (optional)" style="max-width:220px" maxlength="20" />
+      </div>
+    </div>
+
+    <div class="section-block">
+      <p class="section-eyebrow">🏆 Best Reaction Times (this device)</p>
+      <div id="gameLeaderboard"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>PitHub · Live data from the <a href="https://jolpi.ca" target="_blank" rel="noopener">Jolpica F1 API</a>
+  · Track shapes from <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">bacinger/f1-circuits</a> (MIT)
+  · Not affiliated with Formula 1®</p>
+</footer>
+
+<!-- DRIVER PROFILE MODAL (photo + season timeline) -->
+<div class="modal-overlay" id="driverModalOverlay">
+  <div class="modal driver-modal" role="dialog" aria-modal="true" aria-labelledby="driverModalName">
+    <button class="modal-close" id="driverModalCloseBtn" aria-label="Close">✕</button>
+    <div class="driver-modal-photo" id="driverModalPhoto"></div>
+    <p class="modal-round" id="driverModalSubtitle">—</p>
+    <h2 class="modal-title" id="driverModalName">Driver</h2>
+    <div class="driver-modal-stats" id="driverModalStats"></div>
+    <div id="driverAllTimeStats" style="display:none">
+      <p class="section-eyebrow" style="margin-top:20px">All-Time Career Record</p>
+      <div class="driver-modal-stats" id="driverAllTimeStatsGrid"></div>
+    </div>
+    <div id="driverCareerTimelineWrap" style="display:none">
+      <p class="section-eyebrow" style="margin-top:20px">Career Timeline</p>
+      <div id="driverCareerTimeline"></div>
+    </div>
+    <div id="driverSeasonChartWrap" style="display:none">
+      <p class="section-eyebrow" style="margin-top:22px">Season Results</p>
+      <div class="chart-container chart-container-small">
+        <canvas id="driverSeasonChart"></canvas>
+      </div>
+    </div>
+    <div class="driver-modal-actions">
+      <button class="btn btn-ghost" id="driverShareBtn">📤 Share Card</button>
+      <button class="btn btn-ghost" id="driverFavBtn">⭐ Favorite</button>
+    </div>
+    <canvas id="shareCardCanvas" style="display:none"></canvas>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/api.js"></script>
+<script src="js/top-ticker.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/search.js"></script>
+<script src="js/favorites.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/driver-detail.js"></script>
+<script src="js/career-timeline.js"></script>
+<script src="js/standings.js"></script>
+<script src="js/drivers-arena.js"></script>
+<script src="js/circuit-visual.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/world-map.js"></script>
+<script src="js/teammate.js"></script>
+<script src="js/circuit-records.js"></script>
+<script src="js/pit-stops.js"></script>
+<script src="js/news.js"></script>
+<script src="js/watch-live.js"></script>
+<script src="js/standings-chart.js"></script>
+<script src="js/qualifying.js"></script>
+<script src="js/championship-gauge.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/share-card.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/h2h-career.js"></script>
+<script src="js/fantasy.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/strategy-simulator.js"></script>
+<script src="js/overtakes.js"></script>
+<script src="js/radio-quotes.js"></script>
+<script src="js/driver-numbers.js"></script>
+<script src="js/constructor-predictor.js"></script>
+<script src="js/on-this-day.js"></script>
+<script src="js/export-pdf.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/game.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/predictor.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
